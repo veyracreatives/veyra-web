@@ -75,9 +75,16 @@ const jsonLd = {
   logo: `${SITE_URL}/veyra-logo.png`,
   image: `${SITE_URL}/og-image.jpg`,
   description: DESCRIPTION,
-  telephone: "+91-89282-46726",
+  telephone: "+91-70398-32525",
   email: "marketing@veyracreatives.com",
-  address: { "@type": "PostalAddress", addressLocality: "Navi Mumbai", addressRegion: "Maharashtra", addressCountry: "IN" },
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Gala No. 3, Road No. 28, near ITI Circle, Kailash Nagar, Industrial Estate, Thane West",
+    addressLocality: "Thane",
+    addressRegion: "Maharashtra",
+    postalCode: "400604",
+    addressCountry: "IN",
+  },
   areaServed: [
     { "@type": "City", name: "Navi Mumbai" },
     { "@type": "City", name: "Thane" },

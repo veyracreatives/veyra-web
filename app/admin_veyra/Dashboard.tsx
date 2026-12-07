@@ -295,7 +295,7 @@ export default function Dashboard({
                     className={field}
                     value={draft.whatsappNumber}
                     onChange={(e) => update({ whatsappNumber: e.target.value })}
-                    placeholder="918928246726"
+                    placeholder="917039832525"
                   />
                   <p className="mt-1.5 text-[11px] leading-relaxed text-white/35">
                     Country code + number, digits only, no “+”. The enquiry form opens a chat to this number.
