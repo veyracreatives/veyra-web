@@ -78,7 +78,8 @@ export function initHome(root) {
     if (!RM) x -= 0.45;
     if (-x > setW) x += setW;
     track.style.transform = `translate3d(${x}px,0,0)`;
-    const a = 14 + hp * 90, b = 26 + hp * 14;
+    const small = innerWidth <= 760;
+    const a = small ? 6 + hp * 4 : 14 + hp * 22, b = 26 + hp * 10;
     for (let i = 0; i < cards.length; i++) {
       const cx = sl + cpos[i] + x;
       if (cx < -400 || cx > W + 400) continue;
@@ -436,7 +437,7 @@ export function initHome(root) {
   /* hero bend */
   const heroScroll = () => {
     hp = RM ? 0 : clamp(scrollY / (innerHeight * 0.8));
-    strip.style.transform = `translateY(${-hp * 40}px) scale(${1 + hp * 0.25})`;
+    strip.style.transform = `scale(${1 + hp * 0.1})`;
   };
 
   /* dot wordmark built from the real Véyra logo; the star is gold and twinkles */
