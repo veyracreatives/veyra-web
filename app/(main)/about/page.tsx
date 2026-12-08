@@ -744,8 +744,12 @@ export default function AboutPage() {
         const targetScale = proxy.textScale + Math.sin(elapsed * 0.4) * 0.005;
         tMesh.scale.setScalar(tMesh.scale.x + (targetScale - tMesh.scale.x) * 0.02);
 
-        uniforms.uTime.value = elapsed;
-        uniforms.uScrollVelocity.value += (scrollVelocityRef.current - uniforms.uScrollVelocity.value) * 0.05;
+        // The fallback text (used when the 3D font fails to load) is a plain
+        // material with no shader uniforms, so only update them when present.
+        if (uniforms?.uTime && uniforms?.uScrollVelocity) {
+          uniforms.uTime.value = elapsed;
+          uniforms.uScrollVelocity.value += (scrollVelocityRef.current - uniforms.uScrollVelocity.value) * 0.05;
+        }
 
         if (gMesh) {
           gMesh.rotation.copy(tMesh.rotation);

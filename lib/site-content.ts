@@ -108,7 +108,7 @@ export const DEFAULT_WORK: WorkItem[] = [
 ];
 
 export const DEFAULT_CONTENT: SiteContent = {
-  whatsappNumber: "918928246726",
+  whatsappNumber: "917039832525",
   contactEmail: "marketing@veyracreatives.com",
   logos: [],
   work: DEFAULT_WORK,
@@ -184,12 +184,21 @@ export function normalizeContent(input: unknown): SiteContent {
     : [];
 
   return {
-    whatsappNumber: digits(raw.whatsappNumber, DEFAULT_CONTENT.whatsappNumber),
+    whatsappNumber: whatsappNumber(raw.whatsappNumber),
     contactEmail: contactEmail(raw.contactEmail),
     logos,
     // never let the section empty out — an empty grid reads as a broken page
     work: work.length ? work : DEFAULT_WORK,
   };
+}
+
+/** The public number changed to +91 70398 32525 (Dec 2026). Content saved
+    before then still holds the old number, so treat it as "use the default"
+    until someone saves a number in the admin. */
+const RETIRED_NUMBERS = ["918928246726"];
+function whatsappNumber(v: unknown): string {
+  const n = digits(v, DEFAULT_CONTENT.whatsappNumber);
+  return RETIRED_NUMBERS.includes(n) ? DEFAULT_CONTENT.whatsappNumber : n;
 }
 
 /** The site's public address is marketing@veyracreatives.com. Older saved
