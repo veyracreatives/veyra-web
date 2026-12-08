@@ -467,13 +467,49 @@ export function initHome(root) {
     const g = Math.max(5, Math.round(Wc / 190));
     base = [];
     star = [];
+    /* The logo's gold star is tiny, so the dot grid would only catch a few
+       pixels of it. Find where it sits and redraw it as a proper four-point
+       star (✦) in gold dots, a little larger than in the logo. */
+    let sx0 = 1e9, sy0 = 1e9, sx1 = -1, sy1 = -1;
+    for (let y = 0; y < Hc; y++)
+      for (let x2 = 0; x2 < Wc; x2++) {
+        const i = (y * Wc + x2) * 4;
+        if (d[i + 3] > 110 && d[i] - d[i + 2] > 40) {
+          if (x2 < sx0) sx0 = x2;
+          if (x2 > sx1) sx1 = x2;
+          if (y < sy0) sy0 = y;
+          if (y > sy1) sy1 = y;
+        }
+      }
+    const hasStar = sx1 >= 0;
+    const scx = (sx0 + sx1) / 2, scy = (sy0 + sy1) / 2;
+    const SR = hasStar ? Math.max(((sx1 - sx0 + sy1 - sy0) / 4) * 1.9, g * 4.2) : 0;
+    const starPath = new Path2D();
+    if (hasStar) {
+      /* ✦: four sharp points joined by inward curves */
+      const tip = (k) => [scx + Math.cos((k * Math.PI) / 2 - Math.PI / 2) * SR, scy + Math.sin((k * Math.PI) / 2 - Math.PI / 2) * SR];
+      const t0 = tip(0);
+      starPath.moveTo(t0[0], t0[1]);
+      for (let k = 1; k <= 4; k++) {
+        const t = tip(k % 4), a = (k * Math.PI) / 2 - Math.PI / 2 - Math.PI / 4;
+        starPath.quadraticCurveTo(scx + Math.cos(a) * SR * 0.14, scy + Math.sin(a) * SR * 0.14, t[0], t[1]);
+      }
+      starPath.closePath();
+    }
     for (let y = 0; y < Hc; y += g)
       for (let x2 = 0; x2 < Wc; x2 += g) {
         const i = (y * Wc + x2) * 4;
         if (d[i + 3] < 110) continue;
-        const gold = d[i] - d[i + 2] > 40;
-        (gold ? star : base).push([x2, y, g, Math.random() * 0.7 + (y / Hc) * 0.3]);
+        if (hasStar && Math.hypot(x2 - scx, y - scy) < SR * 0.95) continue;
+        if (d[i] - d[i + 2] > 40) continue;
+        base.push([x2, y, g, Math.random() * 0.7 + (y / Hc) * 0.3]);
       }
+    if (hasStar) {
+      const sg = g * 0.55;
+      for (let y = scy - SR; y <= scy + SR; y += sg)
+        for (let x2 = scx - SR; x2 <= scx + SR; x2 += sg)
+          if (oc.isPointInPath(starPath, x2, y)) star.push([x2, y, sg]);
+    }
     drawDots();
   }
   on(logoImg, "load", () => {
