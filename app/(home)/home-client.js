@@ -57,9 +57,49 @@ export function initHome(root) {
   }
 
   /* nav + chat */
-  on($("#mbtn"), "click", () => $("#nav").classList.toggle("open"));
-  on($("#chat"), "click", () => $("#cpan").classList.toggle("on"));
-  $$(".links a").forEach((a) => on(a, "click", () => $("#nav").classList.remove("open")));
+  const nav = $("#nav"), mbtn = $("#mbtn"), chat = $("#chat"), cpan = $("#cpan");
+  const setMenu = (open) => {
+    nav.classList.toggle("open", open);
+    mbtn.setAttribute("aria-expanded", String(open));
+  };
+  const setChat = (open) => {
+    cpan.classList.toggle("on", open);
+    cpan.inert = !open;
+    chat.setAttribute("aria-expanded", String(open));
+  };
+  setMenu(false);
+  setChat(false);
+  on(mbtn, "click", () => {
+    setChat(false);
+    setMenu(!nav.classList.contains("open"));
+  });
+  on(chat, "click", () => {
+    setMenu(false);
+    setChat(!cpan.classList.contains("on"));
+  });
+  $$(".links a").forEach((a) => on(a, "click", () => setMenu(false)));
+  /* a tap anywhere else, or Escape, closes whichever is open */
+  on(document, "click", (e) => {
+    if (!nav.contains(e.target)) setMenu(false);
+    if (!cpan.contains(e.target) && !chat.contains(e.target)) setChat(false);
+  });
+  on(document, "keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const back = cpan.classList.contains("on") ? chat : nav.classList.contains("open") ? mbtn : null;
+    setMenu(false);
+    setChat(false);
+    if (back) back.focus();
+  });
+  /* scrolling on also closes them */
+  let openY = 0;
+  on(window, "scroll", () => {
+    const open = nav.classList.contains("open") || cpan.classList.contains("on");
+    if (!open) openY = scrollY;
+    else if (Math.abs(scrollY - openY) > 80) {
+      setMenu(false);
+      setChat(false);
+    }
+  }, { passive: true });
 
   /* hero strip: marquee, curved, bends into an arch on scroll */
   const track = $("#track"), strip = $("#strip");
@@ -577,8 +617,14 @@ export function initHome(root) {
   PS.forEach((P) => {
     const el = P.el;
     let lt = 0, pv = [0, 0], off = 0;
+    const links = [...el.querySelectorAll("a")];
+    const flip = () => {
+      const back = el.classList.toggle("fl");
+      links.forEach((a) => (a.tabIndex = back ? 0 : -1));
+    };
     const raw = (e) => -Math.atan2(e.clientX - pv[0], Math.max(40, e.clientY - pv[1]));
     on(el, "pointerdown", (e) => {
+      if (e.target.closest("a")) return; // let links on the back open
       const h = el.querySelector(".hook").getBoundingClientRect();
       pv = [h.left + h.width / 2, h.top];
       off = P.a - raw(e);
@@ -604,14 +650,15 @@ export function initHome(root) {
       if (!P.drag) return;
       P.drag = false;
       el.classList.remove("drag");
-      if (P.moved < 0.04) el.classList.toggle("fl");
+      if (P.moved < 0.04) flip();
     };
     on(el, "pointerup", up);
     on(el, "pointercancel", up);
     on(el, "keydown", (e) => {
+      if (e.target.closest("a")) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        el.classList.toggle("fl");
+        flip();
         P.v += 0.08;
       }
     });
